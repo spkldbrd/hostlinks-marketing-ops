@@ -11,19 +11,20 @@ $panels    = array(
 	'notes'     => 'Notes',
 	'tools'     => 'Tools',
 	'insights'  => 'Insights',
+	'contacts'  => 'Host contacts',
 	'activity'  => 'Recent activity',
-	'stage_bar' => 'Current stage in the blue bar',
 );
 $columns   = array(
 	'notes'    => 'Notes',
 	'tools'    => 'Tools',
 	'insights' => 'Insights',
+	'contacts' => 'Host contacts',
 );
 ?>
 <form method="post" action="">
 	<?php wp_nonce_field( 'hmo_save_event_detail_layout' ); ?>
 
-	<p>These settings apply to every Event Detail page. Turning a panel off hides it. Column choices move Notes, Tools, and Insights between the left and right columns. Checklist stays in the left column. Recent activity stays full width under both columns.</p>
+	<p>These settings apply to every Event Detail page. Turning a panel off hides it. Column choices move Notes, Tools, Insights, and Host contacts between the left and right columns. Checklist stays in the left column. Recent activity stays full width under both columns.</p>
 
 	<h2>Show on the page</h2>
 	<table class="form-table" role="presentation">
@@ -54,6 +55,21 @@ $columns   = array(
 			</td>
 		</tr>
 		<?php endforeach; ?>
+	</table>
+
+	<h2>Blue bar, right side</h2>
+	<p class="description">Replaces the slot at the right end of the blue summary bar. Marketer there is shown for every viewer. Current stage stays an editable dropdown for admins.</p>
+	<table class="form-table" role="presentation">
+		<tr>
+			<th scope="row"><label for="hmo_ed_bar_right">Show</label></th>
+			<td>
+				<select id="hmo_ed_bar_right" name="hmo_ed_bar_right">
+					<option value="stage" <?php selected( $layout['bar_right'], 'stage' ); ?>>Current stage</option>
+					<option value="marketer" <?php selected( $layout['bar_right'], 'marketer' ); ?>>Marketer</option>
+					<option value="hidden" <?php selected( $layout['bar_right'], 'hidden' ); ?>>Hidden</option>
+				</select>
+			</td>
+		</tr>
 	</table>
 
 	<h2>Header link</h2>

@@ -220,6 +220,9 @@ A push to main triggers a GitHub Actions workflow that builds and publishes the 
 
 == Changelog ==
 
+= 1.11.33 =
+* Event Detail: Host Contacts is its own card (one card per contact, same style as hotels), with a show/column setting. Blue bar right side can show Current stage, Marketer, or nothing.
+
 = 1.11.32 =
 * Event Detail: Settings → Event Page controls which panels show, which column Notes, Tools, and Insights use, and the header link text and URL. Call list stays to the left of Tools and takes the full column width when Tools is off.
 

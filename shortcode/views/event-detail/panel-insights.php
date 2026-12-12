@@ -3,11 +3,6 @@
 
 			<?php
 			// ── Decode JSON fields ─────────────────────────────────────────
-			$contacts = array();
-			if ( ! empty( $event->host_contacts ) ) {
-				$decoded = json_decode( $event->host_contacts, true );
-				if ( is_array( $decoded ) ) { $contacts = $decoded; }
-			}
 			$hotels = array();
 			if ( ! empty( $event->hotels ) ) {
 				$decoded = json_decode( $event->hotels, true );
@@ -75,60 +70,6 @@
 		</div>
 		<?php endif; ?>
 
-		<?php if ( ! empty( $contacts ) ) : ?>
-		<!-- Host Contacts -->
-		<div class="hmo-insights-section">
-			<span class="hmo-insights-section__label">Event Contacts</span>
-			<div class="hmo-contact-cards-grid">
-			<?php foreach ( $contacts as $c ) :
-					$c_name    = trim( $c['name']   ?? '' );
-					$c_agency  = trim( $c['agency'] ?? '' );
-					$c_email   = trim( $c['email']  ?? '' );
-					$c_phone   = trim( $c['phone']  ?? '' );
-					$c_phone2  = trim( $c['phone2'] ?? '' );
-					$c_public  = ! empty( $c['include_in_email'] );
-					$c_dnl1    = ! empty( $c['dnl_phone'] );
-					$c_dnl2    = ! empty( $c['dnl_phone2'] );
-					if ( ! $c_name && ! $c_agency ) { continue; }
-				?>
-				<div class="hmo-contact-card">
-					<div class="hmo-contact-card__name">
-						<?php echo esc_html( $c_name ); ?>
-						<?php if ( ! $c_public ) : ?>
-							<span class="hmo-dnp-badge">DO NOT PUBLISH</span>
-						<?php endif; ?>
-					</div>
-					<?php if ( $c_agency ) : ?>
-						<div class="hmo-contact-card__agency"><?php echo esc_html( $c_agency ); ?></div>
-					<?php endif; ?>
-					<?php if ( $c_email ) : ?>
-						<div class="hmo-contact-card__row">
-							<a href="mailto:<?php echo esc_attr( $c_email ); ?>"><?php echo esc_html( $c_email ); ?></a>
-						</div>
-					<?php endif; ?>
-					<?php if ( $c_phone ) : ?>
-					<div class="hmo-contact-card__row hmo-contact-card__phones">
-						<?php if ( $c_dnl1 ) : ?>
-							<span class="hmo-dnp-badge">DO NOT PUBLISH</span>
-						<?php else : ?>
-							<span><?php echo esc_html( $c_phone ); ?></span>
-						<?php endif; ?>
-						<?php if ( $c_phone2 ) : ?>
-							<span class="hmo-contact-card__phone-sep">&bull;</span>
-							<?php if ( $c_dnl2 ) : ?>
-								<span class="hmo-dnp-badge">DO NOT PUBLISH</span>
-							<?php else : ?>
-								<span><?php echo esc_html( $c_phone2 ); ?></span>
-							<?php endif; ?>
-						<?php endif; ?>
-					</div>
-					<?php endif; ?>
-				</div>
-			<?php endforeach; ?>
-			</div>
-		</div>
-		<?php endif; ?>
-
 		<?php if ( ! empty( $hotels ) ) : ?>
 		<!-- Recommended Hotels -->
 		<div class="hmo-insights-section">
@@ -160,7 +101,7 @@
 		</div>
 		<?php endif; ?>
 
-		<?php if ( ! $has_venue && empty( $event->eve_email_url ) && empty( $event->eve_web_url ) && empty( $contacts ) && empty( $hotels ) ) : ?>
+		<?php if ( ! $has_venue && empty( $event->eve_email_url ) && empty( $event->eve_web_url ) && empty( $hotels ) ) : ?>
 		<p class="hmo-notice" style="margin-top:0.5rem;">No event details available yet.</p>
 		<?php endif; ?>
 

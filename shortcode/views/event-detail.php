@@ -42,7 +42,7 @@ $can_edit_goal = current_user_can( 'manage_options' )
 				<span class="hmo-detail-stat__label">Location</span>
 				<span class="hmo-detail-stat__value"><?php echo esc_html( $event->eve_location ); ?></span>
 			</div>
-			<?php if ( $is_admin ) : ?>
+			<?php if ( $is_admin && ( $detail_layout['bar_right'] ?? 'stage' ) !== 'marketer' ) : ?>
 			<div class="hmo-detail-stat">
 				<span class="hmo-detail-stat__label">Marketer</span>
 				<span class="hmo-detail-stat__value"><?php echo esc_html( $marketer_name ?: ( $ops ? $ops->assigned_marketer_name : '' ) ?: '—' ); ?></span>
@@ -94,7 +94,18 @@ $can_edit_goal = current_user_can( 'manage_options' )
 				<span class="hmo-detail-stat__label">Open Tasks</span>
 				<span class="hmo-detail-stat__value" id="hmo-header-open-tasks"><?php echo $ops ? (int) $ops->open_task_count : 0; ?></span>
 			</div>
-			<?php if ( ! isset( $detail_layout['stage_bar'] ) || ! empty( $detail_layout['stage_bar'] ) ) : ?>
+			<?php
+			$bar_right = $detail_layout['bar_right'] ?? 'stage';
+			if ( ! in_array( $bar_right, array( 'stage', 'marketer', 'hidden' ), true ) ) {
+				$bar_right = 'stage';
+			}
+			?>
+			<?php if ( $bar_right === 'marketer' ) : ?>
+			<div class="hmo-detail-stat">
+				<span class="hmo-detail-stat__label">Marketer</span>
+				<span class="hmo-detail-stat__value"><?php echo esc_html( $marketer_name ?: ( $ops ? $ops->assigned_marketer_name : '' ) ?: '—' ); ?></span>
+			</div>
+			<?php elseif ( $bar_right === 'stage' ) : ?>
 			<!-- Stage selector on the right (admins only; auto-saves on change) -->
 			<?php if ( $is_admin ) : ?>
 			<div class="hmo-detail-stat hmo-detail-stat--stage-selector">
@@ -154,6 +165,12 @@ $can_edit_goal = current_user_can( 'manage_options' )
 			ob_start();
 			include $panel_dir . '/panel-notes.php';
 			$columns[ $ed_col( 'notes' ) ][] = ob_get_clean();
+		}
+
+		if ( $ed_on( 'contacts' ) ) {
+			ob_start();
+			include $panel_dir . '/panel-contacts.php';
+			$columns[ $ed_col( 'contacts' ) ][] = ob_get_clean();
 		}
 
 		if ( $ed_on( 'insights' ) ) {
