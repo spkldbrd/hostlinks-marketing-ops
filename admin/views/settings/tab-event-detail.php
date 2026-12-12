@@ -5,57 +5,70 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $layout    = HMO_Event_Detail_Layout::get();
 $back_link = HMO_Event_Detail_Layout::back_link();
-$panels    = array(
-	'checklist' => 'Checklist',
-	'call_list' => 'Call list',
-	'notes'     => 'Notes',
-	'tools'     => 'Tools',
-	'insights'  => 'Insights',
-	'contacts'  => 'Host contacts',
-	'activity'  => 'Recent activity',
-);
+$labels    = HMO_Event_Detail_Layout::movable_labels();
 $columns   = array(
-	'notes'    => 'Notes',
-	'tools'    => 'Tools',
-	'insights' => 'Insights',
-	'contacts' => 'Host contacts',
+	'left'  => 'Left column',
+	'right' => 'Right column',
 );
 ?>
 <form method="post" action="">
 	<?php wp_nonce_field( 'hmo_save_event_detail_layout' ); ?>
 
-	<p>These settings apply to every Event Detail page. Turning a panel off hides it. Column choices move Notes, Tools, Insights, and Host contacts between the left and right columns. Checklist stays in the left column. Recent activity stays full width under both columns.</p>
+	<p>These settings apply to every Event Detail page. Uncheck a panel to hide it. Arrows move Notes, Tools, Insights, and Host contacts up, down, left, and right. Checklist stays at the top of the left column. Call list stays beside Tools. Recent activity stays full width under both columns.</p>
 
-	<h2>Show on the page</h2>
-	<table class="form-table" role="presentation">
-		<?php foreach ( $panels as $key => $label ) : ?>
-		<tr>
-			<th scope="row"><?php echo esc_html( $label ); ?></th>
-			<td>
-				<label>
-					<input type="checkbox" name="hmo_ed_<?php echo esc_attr( $key ); ?>" value="1" <?php checked( 1, (int) $layout[ $key ] ); ?>>
-					Show
-				</label>
-			</td>
-		</tr>
+	<h2>Page layout</h2>
+	<div class="hmo-layout-board" id="hmo-layout-board">
+		<?php foreach ( $columns as $col => $heading ) : ?>
+		<section class="hmo-layout-col">
+			<h3 class="hmo-layout-col__title"><?php echo esc_html( $heading ); ?></h3>
+			<ul class="hmo-layout-list" data-column="<?php echo esc_attr( $col ); ?>">
+				<?php if ( $col === 'left' ) : ?>
+				<li class="hmo-layout-item hmo-layout-item--locked">
+					<label class="hmo-layout-item__main">
+						<input type="checkbox" name="hmo_ed_checklist" value="1" <?php checked( 1, (int) $layout['checklist'] ); ?>>
+						<span>Checklist</span>
+					</label>
+					<span class="hmo-layout-item__lock">Stays here</span>
+				</li>
+				<?php endif; ?>
+				<?php foreach ( (array) $layout[ $col . '_order' ] as $key ) :
+					if ( ! isset( $labels[ $key ] ) ) {
+						continue;
+					}
+					?>
+				<li class="hmo-layout-item" data-panel="<?php echo esc_attr( $key ); ?>">
+					<label class="hmo-layout-item__main">
+						<input class="hmo-layout-item__show" type="checkbox" name="hmo_ed_<?php echo esc_attr( $key ); ?>" value="1" <?php checked( 1, (int) $layout[ $key ] ); ?>>
+						<span><?php echo esc_html( $labels[ $key ] ); ?></span>
+					</label>
+					<?php if ( $key === 'tools' ) : ?>
+					<label class="hmo-layout-item__sub">
+						<input type="checkbox" name="hmo_ed_call_list" value="1" <?php checked( 1, (int) $layout['call_list'] ); ?>>
+						Call list sits to the left of Tools
+					</label>
+					<?php endif; ?>
+					<div class="hmo-layout-item__moves">
+						<button type="button" class="button" data-move="up" aria-label="Move <?php echo esc_attr( $labels[ $key ] ); ?> up">&uarr;</button>
+						<button type="button" class="button" data-move="down" aria-label="Move <?php echo esc_attr( $labels[ $key ] ); ?> down">&darr;</button>
+						<button type="button" class="button" data-move="across" aria-label="<?php echo $col === 'left' ? 'Move to right column' : 'Move to left column'; ?>"><?php echo $col === 'left' ? '&rarr;' : '&larr;'; ?></button>
+					</div>
+					<input type="hidden" data-order-input name="hmo_ed_order_<?php echo esc_attr( $col ); ?>[]" value="<?php echo esc_attr( $key ); ?>">
+					<input type="hidden" data-column-input name="hmo_ed_<?php echo esc_attr( $key ); ?>_column" value="<?php echo esc_attr( $col ); ?>">
+				</li>
+				<?php endforeach; ?>
+				<li class="hmo-layout-empty"><?php echo $col === 'left' ? 'No other panels' : 'Nothing in this column'; ?></li>
+			</ul>
+		</section>
 		<?php endforeach; ?>
-	</table>
+	</div>
 
-	<h2>Column</h2>
-	<p class="description">Call list always sits immediately to the left of Tools, in the Tools column. If Call list is off, Tools uses the full width of that column. If Tools is off and Call list is on, Call list uses the full width of the Tools column.</p>
-	<table class="form-table" role="presentation">
-		<?php foreach ( $columns as $key => $label ) : ?>
-		<tr>
-			<th scope="row"><label for="hmo_ed_<?php echo esc_attr( $key ); ?>_column"><?php echo esc_html( $label ); ?></label></th>
-			<td>
-				<select id="hmo_ed_<?php echo esc_attr( $key ); ?>_column" name="hmo_ed_<?php echo esc_attr( $key ); ?>_column">
-					<option value="left" <?php selected( $layout[ $key . '_column' ], 'left' ); ?>>Left column</option>
-					<option value="right" <?php selected( $layout[ $key . '_column' ], 'right' ); ?>>Right column</option>
-				</select>
-			</td>
-		</tr>
-		<?php endforeach; ?>
-	</table>
+	<div class="hmo-layout-span">
+		<label class="hmo-layout-item__main">
+			<input type="checkbox" name="hmo_ed_activity" value="1" <?php checked( 1, (int) $layout['activity'] ); ?>>
+			<span>Recent activity</span>
+		</label>
+		<span class="hmo-layout-item__lock">Full width under both columns</span>
+	</div>
 
 	<h2>Blue bar, right side</h2>
 	<p class="description">Replaces the slot at the right end of the blue summary bar. Marketer there is shown for every viewer. Current stage stays an editable dropdown for admins.</p>
@@ -91,3 +104,61 @@ $columns   = array(
 
 	<?php submit_button( 'Save Event Page', 'primary', 'hmo_save_event_detail_layout' ); ?>
 </form>
+<script>
+(function () {
+	var board = document.getElementById('hmo-layout-board');
+	if (!board) return;
+
+	function list(col) {
+		return board.querySelector('.hmo-layout-list[data-column="' + col + '"]');
+	}
+
+	function refresh(ul) {
+		var items = ul.querySelectorAll('.hmo-layout-item:not(.hmo-layout-item--locked)');
+		var col = ul.getAttribute('data-column');
+		var empty = ul.querySelector('.hmo-layout-empty');
+		if (empty) empty.hidden = items.length > 0;
+		items.forEach(function (item, i) {
+			var order = item.querySelector('[data-order-input]');
+			var column = item.querySelector('[data-column-input]');
+			if (order) order.name = 'hmo_ed_order_' + col + '[]';
+			if (column) column.value = col;
+			var up = item.querySelector('[data-move="up"]');
+			var down = item.querySelector('[data-move="down"]');
+			var across = item.querySelector('[data-move="across"]');
+			if (up) up.disabled = i === 0;
+			if (down) down.disabled = i === items.length - 1;
+			if (across) {
+				var toRight = col === 'left';
+				across.innerHTML = toRight ? '\u2192' : '\u2190';
+				across.setAttribute('aria-label', toRight ? 'Move to right column' : 'Move to left column');
+			}
+		});
+	}
+
+	function refreshAll() {
+		refresh(list('left'));
+		refresh(list('right'));
+	}
+
+	board.addEventListener('click', function (e) {
+		var btn = e.target.closest('[data-move]');
+		if (!btn || btn.disabled) return;
+		var item = btn.closest('.hmo-layout-item');
+		var ul = item.parentElement;
+		var move = btn.getAttribute('data-move');
+		if (move === 'up' && item.previousElementSibling && !item.previousElementSibling.classList.contains('hmo-layout-item--locked')) {
+			ul.insertBefore(item, item.previousElementSibling);
+		} else if (move === 'down' && item.nextElementSibling && !item.nextElementSibling.classList.contains('hmo-layout-empty')) {
+			ul.insertBefore(item.nextElementSibling, item);
+		} else if (move === 'across') {
+			var dest = list(ul.getAttribute('data-column') === 'left' ? 'right' : 'left');
+			var empty = dest.querySelector('.hmo-layout-empty');
+			dest.insertBefore(item, empty);
+		}
+		refreshAll();
+	});
+
+	refreshAll();
+})();
+</script>

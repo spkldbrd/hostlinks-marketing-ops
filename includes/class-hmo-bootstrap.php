@@ -44,6 +44,7 @@ class HMO_Bootstrap {
 		// Assets.
 		$assets = new HMO_Assets();
 		add_action( 'admin_enqueue_scripts', array( $assets, 'enqueue_admin' ) );
+		add_filter( 'admin_body_class', array( $assets, 'admin_body_class' ) );
 		add_action( 'wp_enqueue_scripts',    array( $assets, 'enqueue_frontend' ) );
 
 		// Admin menu — Dashboard + Settings.

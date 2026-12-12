@@ -220,6 +220,9 @@ A push to main triggers a GitHub Actions workflow that builds and publishes the 
 
 == Changelog ==
 
+= 1.11.34 =
+* Event Page settings: move Notes, Tools, Insights, and Host contacts between two columns with up, down, left, and right arrows. Settings uses the Hostlinks settings card and tab style.
+
 = 1.11.33 =
 * Event Detail: Host Contacts is its own card (one card per contact, same style as hotels), with a show/column setting. Blue bar right side can show Current stage, Marketer, or nothing.
 

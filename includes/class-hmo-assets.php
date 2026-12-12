@@ -13,15 +13,34 @@ class HMO_Assets {
 
 	// ── Admin assets ──────────────────────────────────────────────────────────
 
+	public function admin_body_class( string $classes ): string {
+		$page = sanitize_key( wp_unslash( (string) ( $_GET['page'] ?? '' ) ) );
+		if ( $page === 'hmo-settings' ) {
+			$classes .= ' hl-admin';
+		}
+		return $classes;
+	}
+
 	public function enqueue_admin( string $hook ): void {
 		if ( ! $this->is_hmo_admin_page( $hook ) ) {
 			return;
 		}
 
+		$admin_css_deps = array();
+		if ( defined( 'HOSTLINKS_PLUGIN_URL' ) && defined( 'HOSTLINKS_VERSION' ) ) {
+			wp_enqueue_style(
+				'hostlinks-admin',
+				HOSTLINKS_PLUGIN_URL . 'assets/css/hostlinks-admin.css',
+				array(),
+				HOSTLINKS_VERSION
+			);
+			$admin_css_deps[] = 'hostlinks-admin';
+		}
+
 		wp_enqueue_style(
 			'hmo-admin',
 			HMO_PLUGIN_URL . 'assets/css/admin.css',
-			array(),
+			$admin_css_deps,
 			HMO_VERSION
 		);
 

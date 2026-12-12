@@ -135,11 +135,31 @@ $can_edit_goal = current_user_can( 'manage_options' )
 		$ed_on     = static function ( string $key ) use ( $ed ): bool {
 			return ! isset( $ed[ $key ] ) || ! empty( $ed[ $key ] );
 		};
-		$ed_col    = static function ( string $key ) use ( $ed ): string {
-			return ( ( $ed[ $key . '_column' ] ?? 'right' ) === 'left' ) ? 'left' : 'right';
-		};
 		$columns   = array( 'left' => array(), 'right' => array() );
 		$panel_dir = __DIR__ . '/event-detail';
+
+		$render_movable = static function ( string $key ) use ( $ed_on, $panel_dir ): string {
+			ob_start();
+			if ( $key === 'tools' ) {
+				if ( $ed_on( 'call_list' ) || $ed_on( 'tools' ) ) {
+					$side_single = ! ( $ed_on( 'call_list' ) && $ed_on( 'tools' ) );
+					echo '<div class="hmo-side-row' . ( $side_single ? ' hmo-side-row--single' : '' ) . '">';
+					if ( $ed_on( 'call_list' ) ) {
+						include $panel_dir . '/panel-call-list.php';
+					}
+					if ( $ed_on( 'tools' ) ) {
+						include $panel_dir . '/panel-tools.php';
+					}
+					echo '</div>';
+				}
+			} elseif ( $ed_on( $key ) ) {
+				$file = $panel_dir . '/panel-' . $key . '.php';
+				if ( is_readable( $file ) ) {
+					include $file;
+				}
+			}
+			return (string) ob_get_clean();
+		};
 
 		if ( $ed_on( 'checklist' ) ) {
 			ob_start();
@@ -147,36 +167,17 @@ $can_edit_goal = current_user_can( 'manage_options' )
 			$columns['left'][] = ob_get_clean();
 		}
 
-		if ( $ed_on( 'call_list' ) || $ed_on( 'tools' ) ) {
-			ob_start();
-			$side_single = ! ( $ed_on( 'call_list' ) && $ed_on( 'tools' ) );
-			echo '<div class="hmo-side-row' . ( $side_single ? ' hmo-side-row--single' : '' ) . '">';
-			if ( $ed_on( 'call_list' ) ) {
-				include $panel_dir . '/panel-call-list.php';
+		foreach ( array( 'left', 'right' ) as $side ) {
+			$order = $ed[ $side . '_order' ] ?? array();
+			if ( ! is_array( $order ) ) {
+				$order = array();
 			}
-			if ( $ed_on( 'tools' ) ) {
-				include $panel_dir . '/panel-tools.php';
+			foreach ( $order as $panel_key ) {
+				$html = $render_movable( (string) $panel_key );
+				if ( $html !== '' ) {
+					$columns[ $side ][] = $html;
+				}
 			}
-			echo '</div>';
-			$columns[ $ed_col( 'tools' ) ][] = ob_get_clean();
-		}
-
-		if ( $ed_on( 'notes' ) ) {
-			ob_start();
-			include $panel_dir . '/panel-notes.php';
-			$columns[ $ed_col( 'notes' ) ][] = ob_get_clean();
-		}
-
-		if ( $ed_on( 'contacts' ) ) {
-			ob_start();
-			include $panel_dir . '/panel-contacts.php';
-			$columns[ $ed_col( 'contacts' ) ][] = ob_get_clean();
-		}
-
-		if ( $ed_on( 'insights' ) ) {
-			ob_start();
-			include $panel_dir . '/panel-insights.php';
-			$columns[ $ed_col( 'insights' ) ][] = ob_get_clean();
 		}
 
 		$has_left  = $columns['left'] !== array();

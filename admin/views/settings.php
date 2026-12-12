@@ -76,8 +76,14 @@ $tabs = array(
 	'event-detail'  => 'Event Page',
 );
 ?>
-<div class="wrap">
-<h1>Hostlinks Marketing Ops — Settings</h1>
+<div class="wrap hl-events-wrap hl-admin-page hl-settings-page">
+<div class="hl-events-card">
+	<div class="hl-events-head">
+		<div>
+			<h1 class="hl-events-title">Settings</h1>
+			<p class="hl-events-sub">Marketing Ops configuration</p>
+		</div>
+	</div>
 
 <?php if ( ! defined( 'HOSTLINKS_VERSION' ) ) : ?>
 	<div class="notice notice-error"><p><strong>Hostlinks is not active.</strong> This plugin requires Hostlinks to function.</p></div>
@@ -86,7 +92,7 @@ $tabs = array(
 <?php echo $notice; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
 <!-- Tab nav -->
-<nav class="nav-tab-wrapper" style="margin-bottom:20px;">
+<nav class="nav-tab-wrapper">
 	<?php foreach ( $tabs as $slug => $label ) :
 		$url     = add_query_arg( array( 'page' => 'hmo-settings', 'tab' => $slug ), admin_url( 'admin.php' ) );
 		$classes = 'nav-tab' . ( $active_tab === $slug ? ' nav-tab-active' : '' );
@@ -94,6 +100,8 @@ $tabs = array(
 	<a href="<?php echo esc_url( $url ); ?>" class="<?php echo esc_attr( $classes ); ?>"><?php echo esc_html( $label ); ?></a>
 	<?php endforeach; ?>
 </nav>
+
+<div class="hl-settings-tab-content">
 
 <?php if ( $active_tab === 'general' ) : ?>
 	<?php require __DIR__ . '/settings/tab-general.php'; ?>
@@ -114,4 +122,7 @@ $tabs = array(
 <?php elseif ( $active_tab === 'event-detail' ) : ?>
 	<?php require __DIR__ . '/settings/tab-event-detail.php'; ?>
 <?php endif; ?>
+
+</div><!-- .hl-settings-tab-content -->
+</div><!-- .hl-events-card -->
 </div>

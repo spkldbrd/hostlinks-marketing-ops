@@ -29,6 +29,8 @@ class HMO_Event_Detail_Layout {
 			'tools_column'     => 'right',
 			'insights_column'  => 'right',
 			'contacts_column'  => 'right',
+			'left_order'       => array(),
+			'right_order'      => array( 'tools', 'notes', 'contacts', 'insights' ),
 			'back_label'       => 'Back to Marketing Ops',
 			'back_url'         => '',
 			'back_url_is_set'  => 0,
@@ -46,8 +48,11 @@ class HMO_Event_Detail_Layout {
 		foreach ( array( 'checklist', 'call_list', 'notes', 'tools', 'insights', 'contacts', 'activity', 'stage_bar', 'back_url_is_set' ) as $flag ) {
 			$layout[ $flag ] = empty( $layout[ $flag ] ) ? 0 : 1;
 		}
-		foreach ( array( 'notes_column', 'tools_column', 'insights_column', 'contacts_column' ) as $col ) {
-			$layout[ $col ] = ( $layout[ $col ] === 'left' ) ? 'left' : 'right';
+		$orders = self::normalize_orders( $saved, $layout );
+		$layout['left_order']  = $orders['left'];
+		$layout['right_order'] = $orders['right'];
+		foreach ( self::movable_keys() as $key ) {
+			$layout[ $key . '_column' ] = in_array( $key, $orders['left'], true ) ? 'left' : 'right';
 		}
 		if ( ! array_key_exists( 'bar_right', $saved ) ) {
 			$layout['bar_right'] = ( array_key_exists( 'stage_bar', $saved ) && empty( $saved['stage_bar'] ) ) ? 'hidden' : 'stage';
@@ -80,16 +85,114 @@ class HMO_Event_Detail_Layout {
 		);
 	}
 
+	/**
+	 * Panels that can move between the two columns.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function movable_labels(): array {
+		return array(
+			'tools'    => 'Tools',
+			'notes'    => 'Notes',
+			'contacts' => 'Host contacts',
+			'insights' => 'Insights',
+		);
+	}
+
+	/**
+	 * @return string[]
+	 */
+	public static function movable_keys(): array {
+		return array_keys( self::movable_labels() );
+	}
+
+	/**
+	 * @param array<string,mixed> $saved
+	 * @param array<string,mixed> $layout
+	 * @return array{left:string[],right:string[]}
+	 */
+	private static function normalize_orders( array $saved, array $layout ): array {
+		$keys  = self::movable_keys();
+		$left  = array();
+		$right = array();
+		$seen  = array();
+
+		$has_saved_order = array_key_exists( 'left_order', $saved ) || array_key_exists( 'right_order', $saved );
+		if ( ! $has_saved_order ) {
+			foreach ( array( 'tools', 'notes', 'contacts', 'insights' ) as $key ) {
+				$col = ( ( $layout[ $key . '_column' ] ?? 'right' ) === 'left' ) ? 'left' : 'right';
+				if ( $col === 'left' ) {
+					$left[] = $key;
+				} else {
+					$right[] = $key;
+				}
+			}
+			return array( 'left' => $left, 'right' => $right );
+		}
+
+		foreach ( array( 'left', 'right' ) as $col ) {
+			$list = $saved[ $col . '_order' ] ?? array();
+			if ( ! is_array( $list ) ) {
+				continue;
+			}
+			foreach ( $list as $key ) {
+				$key = sanitize_key( (string) $key );
+				if ( ! in_array( $key, $keys, true ) || isset( $seen[ $key ] ) ) {
+					continue;
+				}
+				$seen[ $key ] = true;
+				if ( $col === 'left' ) {
+					$left[] = $key;
+				} else {
+					$right[] = $key;
+				}
+			}
+		}
+		foreach ( $keys as $key ) {
+			if ( ! isset( $seen[ $key ] ) ) {
+				$right[] = $key;
+			}
+		}
+		return array( 'left' => $left, 'right' => $right );
+	}
+
 	public static function save_from_post(): void {
 		$flags = array( 'checklist', 'call_list', 'notes', 'tools', 'insights', 'contacts', 'activity' );
 		$clean = self::defaults();
 		foreach ( $flags as $flag ) {
 			$clean[ $flag ] = isset( $_POST[ 'hmo_ed_' . $flag ] ) ? 1 : 0;
 		}
-		foreach ( array( 'notes', 'tools', 'insights', 'contacts' ) as $panel ) {
-			$col = sanitize_key( wp_unslash( (string) ( $_POST[ 'hmo_ed_' . $panel . '_column' ] ?? 'right' ) ) );
-			$clean[ $panel . '_column' ] = ( $col === 'left' ) ? 'left' : 'right';
+		$keys = self::movable_keys();
+		$left = array();
+		$right = array();
+		$seen = array();
+		foreach ( array( 'left', 'right' ) as $col ) {
+			$posted = $_POST[ 'hmo_ed_order_' . $col ] ?? array();
+			if ( ! is_array( $posted ) ) {
+				continue;
+			}
+			foreach ( $posted as $key ) {
+				$key = sanitize_key( wp_unslash( (string) $key ) );
+				if ( ! in_array( $key, $keys, true ) || isset( $seen[ $key ] ) ) {
+					continue;
+				}
+				$seen[ $key ] = true;
+				if ( $col === 'left' ) {
+					$left[] = $key;
+				} else {
+					$right[] = $key;
+				}
+				$clean[ $key . '_column' ] = $col;
+			}
 		}
+		foreach ( $keys as $key ) {
+			if ( ! isset( $seen[ $key ] ) ) {
+				$right[] = $key;
+				$clean[ $key . '_column' ] = 'right';
+			}
+		}
+		$clean['left_order']  = $left;
+		$clean['right_order'] = $right;
 		$bar_right = sanitize_key( wp_unslash( (string) ( $_POST['hmo_ed_bar_right'] ?? 'stage' ) ) );
 		$clean['bar_right'] = in_array( $bar_right, array( 'stage', 'marketer', 'hidden' ), true ) ? $bar_right : 'stage';
 		$clean['stage_bar'] = ( $clean['bar_right'] === 'stage' ) ? 1 : 0;
