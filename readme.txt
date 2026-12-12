@@ -220,6 +220,9 @@ A push to main triggers a GitHub Actions workflow that builds and publishes the 
 
 == Changelog ==
 
+= 1.11.35 =
+* Event Detail: Insights links, hotels, contacts, notes, and call lists render again. Event Page settings can hide the open-task count in the blue bar.
+
 = 1.11.34 =
 * Event Page settings: move Notes, Tools, Insights, and Host contacts between two columns with up, down, left, and right arrows. Settings uses the Hostlinks settings card and tab style.
 

@@ -70,11 +70,20 @@ $columns   = array(
 		<span class="hmo-layout-item__lock">Full width under both columns</span>
 	</div>
 
-	<h2>Blue bar, right side</h2>
-	<p class="description">Replaces the slot at the right end of the blue summary bar. Marketer there is shown for every viewer. Current stage stays an editable dropdown for admins.</p>
+	<h2>Blue bar</h2>
+	<p class="description">The right-hand slot replaces Current stage. Marketer there is shown for every viewer. Current stage stays an editable dropdown for admins. Open tasks is the count in that same bar.</p>
 	<table class="form-table" role="presentation">
 		<tr>
-			<th scope="row"><label for="hmo_ed_bar_right">Show</label></th>
+			<th scope="row">Open tasks</th>
+			<td>
+				<label>
+					<input type="checkbox" name="hmo_ed_task_count" value="1" <?php checked( 1, (int) $layout['task_count'] ); ?>>
+					Show the open-task count
+				</label>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="hmo_ed_bar_right">Right side</label></th>
 			<td>
 				<select id="hmo_ed_bar_right" name="hmo_ed_bar_right">
 					<option value="stage" <?php selected( $layout['bar_right'], 'stage' ); ?>>Current stage</option>

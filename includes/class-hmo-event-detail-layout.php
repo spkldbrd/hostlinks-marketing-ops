@@ -23,6 +23,7 @@ class HMO_Event_Detail_Layout {
 			'insights'         => 1,
 			'contacts'         => 1,
 			'activity'         => 1,
+			'task_count'       => 1,
 			'stage_bar'        => 1,
 			'bar_right'        => 'stage',
 			'notes_column'     => 'right',
@@ -45,7 +46,7 @@ class HMO_Event_Detail_Layout {
 		$saved = is_array( $saved ) ? $saved : array();
 		$layout = array_merge( self::defaults(), $saved );
 
-		foreach ( array( 'checklist', 'call_list', 'notes', 'tools', 'insights', 'contacts', 'activity', 'stage_bar', 'back_url_is_set' ) as $flag ) {
+		foreach ( array( 'checklist', 'call_list', 'notes', 'tools', 'insights', 'contacts', 'activity', 'task_count', 'stage_bar', 'back_url_is_set' ) as $flag ) {
 			$layout[ $flag ] = empty( $layout[ $flag ] ) ? 0 : 1;
 		}
 		$orders = self::normalize_orders( $saved, $layout );
@@ -157,7 +158,7 @@ class HMO_Event_Detail_Layout {
 	}
 
 	public static function save_from_post(): void {
-		$flags = array( 'checklist', 'call_list', 'notes', 'tools', 'insights', 'contacts', 'activity' );
+		$flags = array( 'checklist', 'call_list', 'notes', 'tools', 'insights', 'contacts', 'activity', 'task_count' );
 		$clean = self::defaults();
 		foreach ( $flags as $flag ) {
 			$clean[ $flag ] = isset( $_POST[ 'hmo_ed_' . $flag ] ) ? 1 : 0;

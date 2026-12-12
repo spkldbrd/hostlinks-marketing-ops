@@ -90,10 +90,12 @@ $can_edit_goal = current_user_can( 'manage_options' )
 					<?php endif; ?>
 				</span>
 			</div>
+			<?php if ( ! isset( $detail_layout['task_count'] ) || ! empty( $detail_layout['task_count'] ) ) : ?>
 			<div class="hmo-detail-stat">
 				<span class="hmo-detail-stat__label">Open Tasks</span>
 				<span class="hmo-detail-stat__value" id="hmo-header-open-tasks"><?php echo $ops ? (int) $ops->open_task_count : 0; ?></span>
 			</div>
+			<?php endif; ?>
 			<?php
 			$bar_right = $detail_layout['bar_right'] ?? 'stage';
 			if ( ! in_array( $bar_right, array( 'stage', 'marketer', 'hidden' ), true ) ) {
@@ -138,7 +140,7 @@ $can_edit_goal = current_user_can( 'manage_options' )
 		$columns   = array( 'left' => array(), 'right' => array() );
 		$panel_dir = __DIR__ . '/event-detail';
 
-		$render_movable = static function ( string $key ) use ( $ed_on, $panel_dir ): string {
+		$render_movable = static function ( string $key ) use ( $ed_on, $panel_dir, $event, $ops ): string {
 			ob_start();
 			if ( $key === 'tools' ) {
 				if ( $ed_on( 'call_list' ) || $ed_on( 'tools' ) ) {
