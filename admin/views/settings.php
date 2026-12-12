@@ -73,6 +73,7 @@ $tabs = array(
 	'maps'          => 'Maps',
 	'page-sync'     => 'GWU Page Sync',
 	'page-template' => 'Page Template',
+	'event-detail'  => 'Event Page',
 );
 ?>
 <div class="wrap">
@@ -110,5 +111,7 @@ $tabs = array(
 	<?php require __DIR__ . '/settings/tab-page-sync.php'; ?>
 <?php elseif ( $active_tab === 'page-template' ) : ?>
 	<?php require __DIR__ . '/settings/tab-page-template.php'; ?>
+<?php elseif ( $active_tab === 'event-detail' ) : ?>
+	<?php require __DIR__ . '/settings/tab-event-detail.php'; ?>
 <?php endif; ?>
 </div>

@@ -308,6 +308,9 @@
 	align-items: start;
 	margin-bottom: 1.25rem;
 }
+.hmo-detail-two-col--single {
+	grid-template-columns: 1fr;
+}
 
 /* Right-column wrapper keeps all side panels in column 2 */
 .hmo-detail-col-side-wrap {
@@ -1520,6 +1523,9 @@
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 1.25rem;
+}
+.hmo-side-row--single {
+	grid-template-columns: 1fr;
 }
 @media ( max-width: 640px ) {
 	.hmo-side-row {

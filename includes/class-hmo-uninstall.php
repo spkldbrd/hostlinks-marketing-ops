@@ -56,6 +56,7 @@ class HMO_Uninstall {
 			'hmo_maps_last_sync',
 			'hmo_page_urls',
 			'hmo_stages',
+			'hmo_event_detail_layout',
 		);
 	}
 

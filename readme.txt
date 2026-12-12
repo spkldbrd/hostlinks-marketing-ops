@@ -220,6 +220,9 @@ A push to main triggers a GitHub Actions workflow that builds and publishes the 
 
 == Changelog ==
 
+= 1.11.32 =
+* Event Detail: Settings → Event Page controls which panels show, which column Notes, Tools, and Insights use, and the header link text and URL. Call list stays to the left of Tools and takes the full column width when Tools is off.
+
 = 1.11.31 =
 * Page sync: strip legacy inline "Itinerary and Location:" / "Date and Time:" from itinerary template body (H2 is synced separately).
 

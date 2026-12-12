@@ -192,6 +192,12 @@ class HMO_Settings_Form_Handler {
 				. esc_html( $all_types[ $active_type ] ) . ' template sections saved.</p></div>';
 		}
 
+		if ( isset( $_POST['hmo_save_event_detail_layout'] ) && class_exists( 'HMO_Event_Detail_Layout' ) ) {
+			check_admin_referer( 'hmo_save_event_detail_layout' );
+			HMO_Event_Detail_Layout::save_from_post();
+			$notice = '<div class="notice notice-success is-dismissible"><p>Event page layout saved.</p></div>';
+		}
+
 		return $notice;
 	}
 }
