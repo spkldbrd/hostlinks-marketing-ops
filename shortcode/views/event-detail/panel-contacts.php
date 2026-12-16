@@ -1,5 +1,5 @@
 <div class="hmo-detail-panel hmo-detail-col-side">
-	<h2 class="hmo-panel-title">Host Contacts</h2>
+	<h2 class="hmo-panel-title"><?php echo esc_html( HMO_Event_Detail_Layout::label( is_array( $ed ?? null ) ? $ed : array(), 'title_contacts' ) ); ?></h2>
 	<?php
 	$contacts = array();
 	if ( ! empty( $event->host_contacts ) ) {

@@ -1,5 +1,5 @@
 		<div class="hmo-detail-panel hmo-detail-col-side">
-			<h2 class="hmo-panel-title">Insights</h2>
+			<h2 class="hmo-panel-title"><?php echo esc_html( HMO_Event_Detail_Layout::label( is_array( $ed ?? null ) ? $ed : array(), 'title_insights' ) ); ?></h2>
 
 			<?php
 			// ── Decode JSON fields ─────────────────────────────────────────
@@ -53,7 +53,7 @@
 				<?php if ( ! empty( $event->eve_email_url ) ) : ?>
 				<div class="hmo-insights-link">
 					<a href="<?php echo esc_url( $event->eve_email_url ); ?>" target="_blank" rel="noopener" class="hmo-insights-link__url">
-						Event Announcement <span aria-hidden="true">&#8599;</span>
+						<?php echo esc_html( HMO_Event_Detail_Layout::label( is_array( $ed ?? null ) ? $ed : array(), 'title_link_announcement' ) ); ?> <span aria-hidden="true">&#8599;</span>
 					</a>
 					<span class="hmo-insights-link__hint">Email &amp; PDF &mdash; Copy or Print &rarr; Save as PDF</span>
 				</div>
@@ -61,7 +61,7 @@
 				<?php if ( ! empty( $event->eve_web_url ) ) : ?>
 				<div class="hmo-insights-link">
 					<a href="<?php echo esc_url( $event->eve_web_url ); ?>" target="_blank" rel="noopener" class="hmo-insights-link__url">
-						Event Info &amp; Registration <span aria-hidden="true">&#8599;</span>
+						<?php echo esc_html( HMO_Event_Detail_Layout::label( is_array( $ed ?? null ) ? $ed : array(), 'title_link_registration' ) ); ?> <span aria-hidden="true">&#8599;</span>
 					</a>
 					<span class="hmo-insights-link__hint">Customer registration &amp; free seat reservations</span>
 				</div>

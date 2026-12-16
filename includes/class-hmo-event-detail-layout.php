@@ -32,10 +32,28 @@ class HMO_Event_Detail_Layout {
 			'contacts_column'  => 'right',
 			'left_order'       => array(),
 			'right_order'      => array( 'tools', 'notes', 'contacts', 'insights' ),
-			'back_label'       => 'Back to Marketing Ops',
-			'back_url'         => '',
-			'back_url_is_set'  => 0,
+			'back_label'                  => 'Back to Marketing Ops',
+			'back_url'                    => '',
+			'back_url_is_set'             => 0,
+			'title_contacts'              => 'Host Contacts',
+			'title_insights'              => 'Insights',
+			'title_link_announcement'     => 'Event Announcement',
+			'title_link_registration'     => 'Event Info & Registration',
 		);
+	}
+
+	/**
+	 * Editable card/link title from layout option (falls back to default).
+	 *
+	 * @param array<string,mixed> $layout
+	 */
+	public static function label( array $layout, string $key ): string {
+		$defaults = self::defaults();
+		if ( ! array_key_exists( $key, $defaults ) ) {
+			return '';
+		}
+		$val = trim( (string) ( $layout[ $key ] ?? '' ) );
+		return $val !== '' ? $val : (string) $defaults[ $key ];
 	}
 
 	/**
@@ -64,6 +82,12 @@ class HMO_Event_Detail_Layout {
 		$layout['stage_bar'] = ( $layout['bar_right'] === 'stage' ) ? 1 : 0;
 		$layout['back_label'] = sanitize_text_field( (string) $layout['back_label'] );
 		$layout['back_url']   = esc_url_raw( (string) $layout['back_url'] );
+		foreach ( array( 'title_contacts', 'title_insights', 'title_link_announcement', 'title_link_registration' ) as $title_key ) {
+			$layout[ $title_key ] = sanitize_text_field( (string) $layout[ $title_key ] );
+			if ( $layout[ $title_key ] === '' ) {
+				$layout[ $title_key ] = (string) self::defaults()[ $title_key ];
+			}
+		}
 
 		return $layout;
 	}
@@ -200,6 +224,17 @@ class HMO_Event_Detail_Layout {
 		$clean['back_label']      = sanitize_text_field( wp_unslash( (string) ( $_POST['hmo_ed_back_label'] ?? '' ) ) );
 		$clean['back_url']        = esc_url_raw( trim( (string) wp_unslash( $_POST['hmo_ed_back_url'] ?? '' ) ) );
 		$clean['back_url_is_set'] = 1;
+		foreach ( array(
+			'title_contacts'          => 'hmo_ed_title_contacts',
+			'title_insights'          => 'hmo_ed_title_insights',
+			'title_link_announcement' => 'hmo_ed_title_link_announcement',
+			'title_link_registration' => 'hmo_ed_title_link_registration',
+		) as $opt_key => $post_key ) {
+			$clean[ $opt_key ] = sanitize_text_field( wp_unslash( (string) ( $_POST[ $post_key ] ?? '' ) ) );
+			if ( $clean[ $opt_key ] === '' ) {
+				$clean[ $opt_key ] = (string) self::defaults()[ $opt_key ];
+			}
+		}
 		update_option( self::OPTION, $clean );
 	}
 }

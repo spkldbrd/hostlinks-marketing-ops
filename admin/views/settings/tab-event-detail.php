@@ -70,6 +70,37 @@ $columns   = array(
 		<span class="hmo-layout-item__lock">Full width under both columns</span>
 	</div>
 
+	<h2>Card titles</h2>
+	<p class="description">Text shown on the Event Detail page. These apply everywhere that card or link appears.</p>
+	<table class="form-table" role="presentation">
+		<tr>
+			<th scope="row"><label for="hmo_ed_title_contacts">Host contacts card</label></th>
+			<td>
+				<input type="text" class="regular-text" id="hmo_ed_title_contacts" name="hmo_ed_title_contacts" value="<?php echo esc_attr( $layout['title_contacts'] ); ?>">
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="hmo_ed_title_insights">Insights card</label></th>
+			<td>
+				<input type="text" class="regular-text" id="hmo_ed_title_insights" name="hmo_ed_title_insights" value="<?php echo esc_attr( $layout['title_insights'] ); ?>">
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="hmo_ed_title_link_announcement">Announcement link</label></th>
+			<td>
+				<input type="text" class="regular-text" id="hmo_ed_title_link_announcement" name="hmo_ed_title_link_announcement" value="<?php echo esc_attr( $layout['title_link_announcement'] ); ?>">
+				<p class="description">Label for the Hostlinks email / announcement URL inside Insights.</p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="hmo_ed_title_link_registration">Registration link</label></th>
+			<td>
+				<input type="text" class="regular-text" id="hmo_ed_title_link_registration" name="hmo_ed_title_link_registration" value="<?php echo esc_attr( $layout['title_link_registration'] ); ?>">
+				<p class="description">Label for the Hostlinks web / registration URL inside Insights.</p>
+			</td>
+		</tr>
+	</table>
+
 	<h2>Blue bar</h2>
 	<p class="description">The right-hand slot replaces Current stage. Marketer there is shown for every viewer. Current stage stays an editable dropdown for admins. Open tasks is the count in that same bar.</p>
 	<table class="form-table" role="presentation">

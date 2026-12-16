@@ -140,7 +140,7 @@ $can_edit_goal = current_user_can( 'manage_options' )
 		$columns   = array( 'left' => array(), 'right' => array() );
 		$panel_dir = __DIR__ . '/event-detail';
 
-		$render_movable = static function ( string $key ) use ( $ed_on, $panel_dir, $event, $ops ): string {
+		$render_movable = static function ( string $key ) use ( $ed_on, $panel_dir, $event, $ops, $ed ): string {
 			ob_start();
 			if ( $key === 'tools' ) {
 				if ( $ed_on( 'call_list' ) || $ed_on( 'tools' ) ) {
